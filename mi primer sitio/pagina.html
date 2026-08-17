@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oziel García Terán - Desarrollador Web</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    header {
+      text-align: center;
+      padding: 80px 20px;
+      background: #fff;
+    }
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+    header p {
+      font-size: 1.2em;
+      color: #555;
+    }
+    section {
+      padding: 60px 20px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      background: #0077cc;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      text-align: left;
+    }
+    .close {
+      float: right;
+      cursor: pointer;
+      font-size: 1.2em;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Portada -->
+  <header>
+    <h1>Oziel García Terán</h1>
+    <p>Desarrollador de páginas web para negocios</p>
+  </header>
+
+  <!-- Sobre mí -->
+  <section>
+    <h2>Sobre mí</h2>
+    <p>Una breve historia sobre mí y mi pasión por ayudar a emprendedores a crecer en la web.</p>
+    <button onclick="openModal('modalSobreMi')">Saludar</button>
+  </section>
+
+  <!-- Portafolio -->
+  <section>
+    <h2>Portafolio</h2>
+    <p>Algunos de mis trabajos destacados.</p>
+    <div>
+      <p>Proyecto 1: Tienda en línea</p>
+      <button onclick="openModal('modalTrabajo1')">Ver trabajo</button>
+    </div>
+    <div>
+      <p>Proyecto 2: Sitio corporativo</p>
+      <button onclick="openModal('modalTrabajo2')">Ver trabajo</button>
+    </div>
+  </section>
+
+  <!-- Servicios -->
+  <section>
+    <h2>Servicios</h2>
+    <p>Lo que ofrezco para tu negocio.</p>
+    <button onclick="openModal('modalServicios')">Servicios</button>
+  </section>
+
+  <!-- Modales -->
+  <div id="modalSobreMi" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modalSobreMi')">&times;</span>
+      <h3>Biografía completa</h3>
+      <p>Aquí va tu biografía detallada, fotografías y más información personal.</p>
+    </div>
+  </div>
+
+  <div id="modalTrabajo1" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modalTrabajo1')">&times;</span>
+      <h3>Proyecto 1: Tienda en línea</h3>
+      <p>Explicación completa de cómo se desarrolló la tienda, tecnologías usadas y resultados obtenidos.</p>
+    </div>
+  </div>
+
+  <div id="modalTrabajo2" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modalTrabajo2')">&times;</span>
+      <h3>Proyecto 2: Sitio corporativo</h3>
+      <p>Detalles del sitio corporativo, diseño, estructura y beneficios para el cliente.</p>
+    </div>
+  </div>
+
+  <div id="modalServicios" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modalServicios')">&times;</span>
+      <h3>Mis servicios</h3>
+      <ul>
+        <li>Diseño de páginas web corporativas</li>
+        <li>Tiendas en línea</li>
+        <li>Optimización móvil</li>
+        <li>Branding digital</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

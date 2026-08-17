@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oziel García Terán — Desarrollo Web para Emprendedores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF2E9;
+    --bg-alt: #F4E2CE;
+    --ink: #2A1D14;
+    --ink-soft: #6B5645;
+    --accent: #C1502E;
+    --accent-dark: #8F3820;
+    --accent-soft: #E8B48A;
+    --paper: #FFFCF8;
+    --overlay: rgba(26, 16, 9, 0.6);
+    --radius: 4px;
+    --maxw: 1080px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:500; letter-spacing:-0.01em; color:var(--ink); }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent-dark);
+  }
+  a{ color:inherit; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  img{ max-width:100%; display:block; }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.4rem clamp(1.5rem, 5vw, 4rem);
+    background:rgba(251,242,233,0.86);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(42,29,20,0.08);
+  }
+  .nav-mark{ font-family:'Fraunces', serif; font-weight:600; font-size:1.15rem; }
+  .nav-mark span{ color:var(--accent); }
+  .nav-links{ display:flex; gap:2rem; list-style:none; }
+  .nav-links a{
+    font-size:0.85rem; font-weight:500; text-decoration:none;
+    color:var(--ink-soft); position:relative; padding-bottom:2px;
+  }
+  .nav-links a:hover{ color:var(--accent-dark); }
+  .nav-links a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  @media (max-width:640px){ .nav-links{ display:none; } }
+
+  section{ padding:5rem clamp(1.5rem, 6vw, 5rem); max-width:var(--maxw); margin:0 auto; }
+
+  /* ---------- HERO / SOBRE MI ---------- */
+  .hero{
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:3.5rem; align-items:center;
+    padding-top:4.5rem; padding-bottom:5.5rem;
+  }
+  @media (max-width:800px){ .hero{ grid-template-columns:1fr; } }
+  .hero-copy .eyebrow{ margin-bottom:1.1rem; display:block; }
+  .hero-copy h1{
+    font-size:clamp(2.3rem, 4.6vw, 3.6rem);
+    line-height:1.08;
+    margin-bottom:1.4rem;
+  }
+  .hero-copy h1 em{ font-style:italic; color:var(--accent); }
+  .hero-copy p{ color:var(--ink-soft); font-size:1.05rem; max-width:36ch; margin-bottom:2.1rem; }
+
+  .greet-btn{
+    display:inline-flex; align-items:center; gap:0.7rem;
+    background:var(--accent); color:var(--paper);
+    padding:0.85rem 1.6rem; border-radius:100px;
+    font-size:0.92rem; font-weight:500;
+    transition:transform 0.25s ease, background 0.25s ease;
+  }
+  .greet-btn:hover{ background:var(--accent-dark); transform:translateY(-2px); }
+  .greet-btn .wave{ font-size:1.1rem; display:inline-block; animation:wave 2.4s ease-in-out infinite; transform-origin:70% 70%; }
+  @keyframes wave{
+    0%,60%,100%{ transform:rotate(0deg); }
+    10%{ transform:rotate(14deg); } 20%{ transform:rotate(-8deg); }
+    30%{ transform:rotate(14deg); } 40%{ transform:rotate(-4deg); } 50%{ transform:rotate(10deg); }
+  }
+
+  .hero-photo{
+    aspect-ratio:4/5; background:var(--bg-alt);
+    border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+    border:1px solid rgba(42,29,20,0.1);
+  }
+  .placeholder-tag{
+    position:absolute; bottom:0.9rem; left:0.9rem;
+    font-family:'IBM Plex Mono', monospace; font-size:0.65rem;
+    color:var(--ink-soft); background:rgba(255,252,248,0.85);
+    padding:0.3rem 0.6rem; border-radius:100px;
+    letter-spacing:0.04em;
+  }
+  .ph-icon{ width:64px; height:64px; opacity:0.35; }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section-head{ margin-bottom:2.8rem; }
+  .section-head .eyebrow{ margin-bottom:0.7rem; }
+  .section-head h2{ font-size:clamp(1.9rem,3vw,2.5rem); }
+  .section-head p{ color:var(--ink-soft); max-width:52ch; margin-top:0.8rem; }
+
+  /* ---------- PORTFOLIO ---------- */
+  .portfolio{ background:var(--paper); border-top:1px solid rgba(42,29,20,0.08); border-bottom:1px solid rgba(42,29,20,0.08); }
+  .project-list{ display:flex; flex-direction:column; }
+  .project-row{
+    display:grid; grid-template-columns:110px 1fr auto; gap:1.8rem; align-items:center;
+    padding:1.9rem 0; border-top:1px solid rgba(42,29,20,0.1);
+  }
+  .project-row:last-child{ border-bottom:1px solid rgba(42,29,20,0.1); }
+  @media (max-width:680px){
+    .project-row{ grid-template-columns:1fr; gap:0.9rem; }
+    .project-thumb{ width:100%; aspect-ratio:16/9; }
+  }
+  .project-thumb{
+    width:110px; aspect-ratio:1; background:var(--bg-alt); border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center; color:var(--accent-dark);
+    font-family:'IBM Plex Mono', monospace; font-size:0.7rem;
+  }
+  .project-info h3{ font-size:1.25rem; margin-bottom:0.35rem; }
+  .project-info p{ color:var(--ink-soft); font-size:0.92rem; max-width:48ch; }
+  .project-tag{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:var(--accent-dark); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem; display:block; }
+  .view-btn{
+    border:1px solid var(--ink); padding:0.6rem 1.3rem; border-radius:100px;
+    font-size:0.82rem; font-weight:500; white-space:nowrap;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .view-btn:hover{ background:var(--ink); color:var(--paper); }
+
+  /* ---------- SERVICIOS ---------- */
+  .services-cta{
+    display:flex; justify-content:space-between; align-items:center; gap:2rem;
+    flex-wrap:wrap;
+    background:var(--ink); color:var(--paper);
+    border-radius:8px; padding:3rem clamp(1.6rem,4vw,3.5rem);
+  }
+  .services-cta h2{ color:var(--paper); font-size:clamp(1.7rem,3vw,2.3rem); max-width:20ch; }
+  .services-cta .eyebrow{ color:var(--accent-soft); }
+  .services-btn{
+    background:var(--accent); color:var(--paper);
+    padding:0.9rem 1.8rem; border-radius:100px; font-size:0.92rem; font-weight:500;
+    transition:background 0.25s ease, transform 0.25s ease;
+    flex-shrink:0;
+  }
+  .services-btn:hover{ background:var(--accent-soft); color:var(--ink); transform:translateY(-2px); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:3rem clamp(1.5rem,5vw,4rem) 3.5rem;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+    max-width:var(--maxw); margin:0 auto;
+    color:var(--ink-soft); font-size:0.85rem;
+  }
+
+  /* ---------- PANELS (overlays) ---------- */
+  .panel-overlay{
+    position:fixed; inset:0; background:var(--overlay);
+    display:flex; justify-content:flex-end;
+    opacity:0; pointer-events:none; transition:opacity 0.35s ease;
+    z-index:100;
+  }
+  .panel-overlay.open{ opacity:1; pointer-events:auto; }
+  .panel{
+    width:min(680px, 100%); height:100%; background:var(--paper);
+    overflow-y:auto; padding:clamp(1.8rem,4vw,3.5rem);
+    transform:translateX(100%); transition:transform 0.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .panel-overlay.open .panel{ transform:translateX(0); }
+  .panel-close{
+    display:flex; align-items:center; gap:0.5rem;
+    font-size:0.85rem; color:var(--ink-soft); margin-bottom:2.2rem;
+  }
+  .panel-close:hover{ color:var(--accent-dark); }
+  .panel h2{ font-size:clamp(1.7rem,3vw,2.2rem); margin-bottom:1.2rem; }
+  .panel .eyebrow{ margin-bottom:0.8rem; display:block; }
+  .panel p{ color:var(--ink-soft); margin-bottom:1.1rem; }
+  .panel-photo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin:1.6rem 0 2rem; }
+  .panel-photo{
+    aspect-ratio:4/3; background:var(--bg-alt); border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .panel-photo.wide{ grid-column:1/-1; aspect-ratio:16/8; }
+  .bio-list{ list-style:none; margin-top:1.6rem; }
+  .bio-list li{
+    display:flex; justify-content:space-between; padding:0.85rem 0;
+    border-top:1px solid rgba(42,29,20,0.1); font-size:0.92rem;
+  }
+  .bio-list li span:first-child{ color:var(--ink-soft); }
+  .service-item{ padding:1.6rem 0; border-top:1px solid rgba(42,29,20,0.12); }
+  .service-item:last-child{ border-bottom:1px solid rgba(42,29,20,0.12); }
+  .service-item h3{ font-size:1.15rem; margin-bottom:0.4rem; }
+  .service-item p{ font-size:0.92rem; margin-bottom:0; }
+  .service-num{ font-family:'IBM Plex Mono', monospace; color:var(--accent); font-size:0.75rem; }
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-mark">Oziel García<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#sobre-mi">Sobre mí</a></li>
+    <li><a href="#portafolio">Portafolio</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+  </ul>
+</nav>
+
+<!-- ===== SOBRE MÍ ===== -->
+<section id="sobre-mi" class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Desarrollo web · Toluca, México</span>
+    <h1>Ayudo a emprendedores a llevar su negocio <em>al siguiente nivel</em> en la web.</h1>
+    <p>Soy Oziel García Terán, desarrollador de páginas web. Diseño y construyo sitios pensados para atraer clientes potenciales y darle a tu negocio la presencia digital que merece.</p>
+    <button class="greet-btn" data-open="panel-bio">
+      <span class="wave">👋</span> Saludar
+    </button>
+  </div>
+  <div class="hero-photo">
+    <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <span class="placeholder-tag">foto — por definir</span>
+  </div>
+</section>
+
+<!-- ===== PORTAFOLIO ===== -->
+<section id="portafolio" class="portfolio">
+  <div class="section-head">
+    <span class="eyebrow">Portafolio</span>
+    <h2>Trabajos recientes</h2>
+    <p>Una muestra de proyectos donde ayudé a negocios a construir su presencia en línea. (Ejemplos de marcador — se reemplazan con tus proyectos reales.)</p>
+  </div>
+
+  <div class="project-list">
+    <div class="project-row">
+      <div class="project-thumb">01</div>
+      <div class="project-info">
+        <span class="project-tag">Sitio web · E-commerce</span>
+        <h3>Panadería La Espiga</h3>
+        <p>Tienda en línea con catálogo de productos y pedidos para una panadería artesanal local.</p>
+      </div>
+      <button class="view-btn" data-open="panel-proj-1">Ver trabajo</button>
+    </div>
+
+    <div class="project-row">
+      <div class="project-thumb">02</div>
+      <div class="project-info">
+        <span class="project-tag">Landing page · Servicios</span>
+        <h3>Estudio Raíz Yoga</h3>
+        <p>Página de aterrizaje para captar alumnos nuevos, con calendario de clases y reservas.</p>
+      </div>
+      <button class="view-btn" data-open="panel-proj-2">Ver trabajo</button>
+    </div>
+
+    <div class="project-row">
+      <div class="project-thumb">03</div>
+      <div class="project-info">
+        <span class="project-tag">Sitio web · Catálogo</span>
+        <h3>Taller Mecánico Torres</h3>
+        <p>Sitio corporativo con listado de servicios, cotizador rápido y formulario de contacto.</p>
+      </div>
+      <button class="view-btn" data-open="panel-proj-3">Ver trabajo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SERVICIOS (teaser) ===== -->
+<section id="servicios">
+  <div class="services-cta">
+    <div>
+      <span class="eyebrow">Servicios</span>
+      <h2>¿Listo para elevar tu negocio en la web?</h2>
+    </div>
+    <button class="services-btn" data-open="panel-services">Ver servicios</button>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Oziel García Terán</span>
+  <span>Toluca, México</span>
+</footer>
+
+<!-- ===== PANEL: BIO ===== -->
+<div class="panel-overlay" id="panel-bio">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bio-title">
+    <button class="panel-close" data-close><span aria-hidden="true">←</span> Cerrar</button>
+    <span class="eyebrow">Biografía</span>
+    <h2 id="bio-title">Hola, soy Oziel 👋</h2>
+    <p>Soy desarrollador de páginas web y me dedico a ayudar a emprendedores a construir una presencia digital sólida: sitios que no solo se ven bien, sino que están pensados para atraer y convertir clientes potenciales.</p>
+    <p>Trabajo de cerca con cada cliente para entender su negocio antes de tocar una sola línea de código, porque un buen sitio web parte de entender a quién le vas a vender y qué necesita ver para confiar en ti.</p>
+
+    <div class="panel-photo-grid">
+      <div class="panel-photo"><span class="placeholder-tag">foto 1</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">foto 2</span></div>
+      <div class="panel-photo wide"><span class="placeholder-tag">foto de portada</span></div>
+    </div>
+
+    <ul class="bio-list">
+      <li><span>Enfoque</span><span>Desarrollo web para emprendedores</span></li>
+      <li><span>Con base en</span><span>Toluca, México</span></li>
+      <li><span>Contacto</span><span>hola@ozielgarcia.dev</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== PANEL: PROYECTO 1 ===== -->
+<div class="panel-overlay" id="panel-proj-1">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="proj1-title">
+    <button class="panel-close" data-close><span aria-hidden="true">←</span> Cerrar</button>
+    <span class="eyebrow">Proyecto 01 · E-commerce</span>
+    <h2 id="proj1-title">Panadería La Espiga</h2>
+    <div class="panel-photo-grid">
+      <div class="panel-photo wide"><span class="placeholder-tag">imagen del proyecto</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+    </div>
+    <p><strong>El reto:</strong> el negocio vendía solo por WhatsApp y perdía pedidos por falta de un catálogo claro y horarios de atención limitados.</p>
+    <p><strong>La solución:</strong> diseñé una tienda en línea con catálogo por categorías, carrito de compra y pedidos programados, integrada con pagos y notificaciones automáticas.</p>
+    <p><strong>Resultado:</strong> el cliente puede recibir pedidos fuera de horario y tiene un catálogo siempre actualizado sin depender del chat.</p>
+  </div>
+</div>
+
+<!-- ===== PANEL: PROYECTO 2 ===== -->
+<div class="panel-overlay" id="panel-proj-2">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="proj2-title">
+    <button class="panel-close" data-close><span aria-hidden="true">←</span> Cerrar</button>
+    <span class="eyebrow">Proyecto 02 · Landing page</span>
+    <h2 id="proj2-title">Estudio Raíz Yoga</h2>
+    <div class="panel-photo-grid">
+      <div class="panel-photo wide"><span class="placeholder-tag">imagen del proyecto</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+    </div>
+    <p><strong>El reto:</strong> el estudio necesitaba una página simple para promocionar sus clases y que las personas pudieran reservar su primer clase sin llamar por teléfono.</p>
+    <p><strong>La solución:</strong> landing page de una sola vista con calendario de clases, testimonios de alumnos y botón directo de reserva.</p>
+    <p><strong>Resultado:</strong> aumento en inscripciones a la clase de prueba gratuita en el primer mes.</p>
+  </div>
+</div>
+
+<!-- ===== PANEL: PROYECTO 3 ===== -->
+<div class="panel-overlay" id="panel-proj-3">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="proj3-title">
+    <button class="panel-close" data-close><span aria-hidden="true">←</span> Cerrar</button>
+    <span class="eyebrow">Proyecto 03 · Sitio corporativo</span>
+    <h2 id="proj3-title">Taller Mecánico Torres</h2>
+    <div class="panel-photo-grid">
+      <div class="panel-photo wide"><span class="placeholder-tag">imagen del proyecto</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+      <div class="panel-photo"><span class="placeholder-tag">detalle</span></div>
+    </div>
+    <p><strong>El reto:</strong> el taller no aparecía en búsquedas locales y los clientes nuevos llegaban solo por recomendación.</p>
+    <p><strong>La solución:</strong> sitio con listado de servicios, cotizador rápido por tipo de falla y formulario de contacto conectado a WhatsApp Business.</p>
+    <p><strong>Resultado:</strong> el taller ahora aparece en búsquedas de "taller mecánico" en su zona y recibe cotizaciones directas desde el sitio.</p>
+  </div>
+</div>
+
+<!-- ===== PANEL: SERVICIOS ===== -->
+<div class="panel-overlay" id="panel-services">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="services-title">
+    <button class="panel-close" data-close><span aria-hidden="true">←</span> Cerrar</button>
+    <span class="eyebrow">Servicios</span>
+    <h2 id="services-title">Cómo puedo ayudarte</h2>
+    <p>Servicios pensados para negocios que quieren empezar a atraer clientes desde la web, sin complicaciones.</p>
+
+    <div class="service-item">
+      <span class="service-num">01</span>
+      <h3>Sitio web a la medida</h3>
+      <p>Diseño y desarrollo de tu página desde cero: estructura, contenido y diseño visual alineados a tu negocio.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-num">02</span>
+      <h3>Tienda en línea</h3>
+      <p>Catálogo de productos, carrito de compra y proceso de pago para que vendas directamente desde tu sitio.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-num">03</span>
+      <h3>Landing pages</h3>
+      <p>Páginas de una sola vista enfocadas en convertir visitantes en clientes: promociones, eventos o captación de leads.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-num">04</span>
+      <h3>Mantenimiento y mejoras</h3>
+      <p>Actualizaciones, ajustes de diseño y soporte continuo para que tu sitio siga funcionando como el primer día.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-open]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const panel = document.getElementById(btn.getAttribute('data-open'));
+      panel.classList.add('open');
+      document.body.style.overflow='hidden';
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btn.closest('.panel-overlay').classList.remove('open');
+      document.body.style.overflow='';
+    });
+  });
+  document.querySelectorAll('.panel-overlay').forEach(ov=>{
+    ov.addEventListener('click', (e)=>{
+      if(e.target === ov){ ov.classList.remove('open'); document.body.style.overflow=''; }
+    });
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.panel-overlay.open').forEach(ov=>{
+        ov.classList.remove('open');
+      });
+      document.body.style.overflow='';
+    }
+  });
+</script>
+
+</body>
+</html>
