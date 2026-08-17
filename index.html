@@ -382,7 +382,13 @@
     width:max-content;
     animation:carousel-scroll 32s linear infinite;
   }
-  .carousel:hover .carousel-track{ animation-play-state:paused; } /* pausa al pasar el mouse, para poder leer con calma */
+  /* La pausa-al-pasar-el-mouse solo aplica en dispositivos con mouse real
+     (hover:hover). En pantallas táctiles el :hover se queda "pegado" tras
+     el primer toque (no hay mouseleave), lo que congelaba el carrusel
+     para siempre — por eso queda fuera de este media query en celular. */
+  @media (hover:hover) and (pointer:fine){
+    .carousel:hover .carousel-track{ animation-play-state:paused; }
+  }
   @keyframes carousel-scroll{
     from{ transform:translateX(0); }
     to{ transform:translateX(-50%); }

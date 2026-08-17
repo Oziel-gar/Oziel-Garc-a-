@@ -1,0 +1,14 @@
+# Herramientas/config internas, no van al repositorio público
+.claude/
+
+# Carpeta local de respaldo de imágenes (duplicado, ya no se usa)
+imagenes/
+
+# Borradores y páginas de prueba viejas, no forman parte del sitio final
+Oziel.html
+index_2.html
+pagina de IA.html
+pagina de oziel.html
+pagina web en desarrollo.html
+pagina.html
+portafolioOziel.html

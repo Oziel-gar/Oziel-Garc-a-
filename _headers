@@ -1,0 +1,8 @@
+# Cabeceras de seguridad — solo funcionan si el hosting las lee (Netlify, Cloudflare Pages).
+# En Apache usa .htaccess; en Nginx o Vercel se configuran en el panel/proyecto.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
