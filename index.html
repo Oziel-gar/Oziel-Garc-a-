@@ -742,10 +742,12 @@
      al crema del resto del sitio, para que se vea como una
      "tienda" formal). Usa su propia paleta azul/circuito en
      vez de --accent, para diferenciarse como sub-marca.
-     La pieza central es el "armador de kit": cada tarjeta tiene
-     un botón (+) que la agrega a una lista; una barra flotante
-     abajo muestra cuántas piezas lleva el usuario y las manda
-     por WhatsApp en un solo mensaje. Todo vive en las variables
+     Cada tarjeta es un producto de reventa por afiliación a
+     Mercado Libre: un clic abre el panel lateral (#eshop-drawer)
+     con la ficha completa y el enlace de compra hacia Mercado
+     Libre — la compra NUNCA se completa por WhatsApp aquí, eso
+     solo queda como respaldo mientras un producto no tiene
+     todavía su enlace de afiliado. Todo vive en las variables
      --e-* para no pisar el resto del sitio.
      ========================================================= */
   .panel--shop{
@@ -781,7 +783,12 @@
     0%,100%{ opacity:0.5; transform:scale(1); }
     50%{ opacity:1; transform:scale(1.8); }
   }
-  .eshop-hero > *{ position:relative; z-index:1; }
+  /* El texto real va en .eshop-hero-body (no directo en .eshop-hero) a
+     propósito: un ">*" aquí también alcanzaría al SVG decorativo y le
+     pisaría su position:absolute (misma especificidad, gana el que
+     va después en la hoja), metiéndolo en el flujo normal y empujando
+     todo el encabezado hacia abajo. */
+  .eshop-hero-body{ position:relative; z-index:1; }
   .eshop-hero h2{ margin-top:0.3rem; }
 
   .eshop-trust{
@@ -827,6 +834,7 @@
     border-radius:18px;
     background:#fff;
     border:1px solid var(--e-line);
+    cursor:pointer;
     transition:transform 0.3s cubic-bezier(.22,1,.36,1), box-shadow 0.3s ease, border-color 0.3s ease;
   }
   .eshop-card:hover{
@@ -834,10 +842,7 @@
     box-shadow:0 20px 36px rgba(15,23,42,0.1);
     border-color:#c9dcff;
   }
-  .eshop-card.is-selected{
-    border-color:var(--e-blue);
-    box-shadow:0 0 0 3px rgba(37,99,235,0.15), 0 16px 30px rgba(37,99,235,0.12);
-  }
+  .eshop-card:focus-within{ outline:2px solid var(--e-blue); outline-offset:2px; }
   .eshop-card-icon{
     width:3.2rem; height:3.2rem; border-radius:12px;
     display:flex; align-items:center; justify-content:center;
@@ -852,61 +857,103 @@
     font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:0.66rem;
     padding:0.25rem 0.6rem; border-radius:100px;
   }
-  .eshop-select{
-    position:absolute; top:0.9rem; right:0.9rem;
-    width:2.1rem; height:2.1rem; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    border:1px solid var(--e-line); background:#fff; color:var(--e-ink-soft);
-    font-size:1rem; font-weight:600;
-    transition:background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-  }
-  .eshop-select:hover{ border-color:var(--e-blue); color:var(--e-blue-dark); }
-  .eshop-card.is-selected .eshop-select{
-    background:var(--e-blue); border-color:var(--e-blue); color:#fff;
-    transform:scale(1.08);
-  }
   .eshop-tag{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:var(--e-cyan); text-transform:uppercase; letter-spacing:0.08em; margin-top:0.3rem; }
   .eshop-card h3{ font-size:1.05rem; color:var(--e-ink); }
   .eshop-spec{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--e-blue-dark); }
   .eshop-desc{ font-size:0.86rem; color:var(--e-ink-soft); line-height:1.5; }
+  .eshop-card-cta{
+    margin-top:auto; align-self:flex-start;
+    display:inline-flex; align-items:center; gap:0.35rem;
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:600;
+    color:var(--e-blue-dark); padding-top:0.4rem;
+  }
+  .eshop-card-cta span{ display:inline-block; transition:transform 0.25s ease; }
+  .eshop-card:hover .eshop-card-cta{ color:var(--e-blue); }
+  .eshop-card:hover .eshop-card-cta span{ transform:translateX(3px); }
 
   .eshop-note{ margin-top:1.8rem; font-size:0.82rem; color:var(--e-ink-soft); text-align:center; }
 
-  .eshop-kitbar{
-    position:fixed; left:0; right:0; bottom:0; z-index:6;
-    display:flex; align-items:center; justify-content:space-between; gap:1rem;
-    flex-wrap:wrap;
-    padding:1rem clamp(1.5rem, 5vw, 3rem);
-    background:rgba(255,255,255,0.97); backdrop-filter:blur(10px);
-    border-top:1px solid var(--e-line);
-    box-shadow:0 -12px 30px rgba(15,23,42,0.08);
-    transform:translateY(100%);
-    transition:transform 0.35s cubic-bezier(.22,1,.36,1);
+  /* =========================================================
+     PANEL LATERAL DE PRODUCTO (drawer) — se abre al hacer clic
+     en cualquier tarjeta y ocupa media pantalla del lado derecho.
+     Su contenido lo llena openEshopDrawer() en el <script>, a
+     partir del objeto ESHOP_DETAILS (buscar ese nombre ahí para
+     editar textos o pegar los enlaces reales de Mercado Libre).
+     ========================================================= */
+  .eshop-drawer{ position:fixed; inset:0; z-index:20; visibility:hidden; }
+  .eshop-drawer.is-open{ visibility:visible; }
+  .eshop-drawer-backdrop{
+    position:absolute; inset:0;
+    background:rgba(15,23,42,0.45);
+    opacity:0; transition:opacity 0.35s ease;
   }
-  .eshop-kitbar.is-visible{ transform:translateY(0); }
-  .eshop-kitbar-count{ font-size:0.9rem; color:var(--e-ink); }
-  .eshop-kitbar-count strong{ color:var(--e-blue-dark); font-size:1.1rem; }
-  .eshop-kitbar-actions{ display:flex; gap:0.8rem; align-items:center; }
-  .eshop-kitbar-clear{
-    font-size:0.82rem; color:var(--e-ink-soft); padding:0.5rem 0.8rem; border-radius:100px;
+  .eshop-drawer.is-open .eshop-drawer-backdrop{ opacity:1; }
+  .eshop-drawer-panel{
+    position:absolute; top:0; right:0; height:100%;
+    width:min(560px, 94vw);
+    background:#fff;
+    box-shadow:-24px 0 60px rgba(15,23,42,0.2);
+    overflow-y:auto;
+    transform:translateX(100%);
+    transition:transform 0.4s cubic-bezier(.22,1,.36,1);
   }
-  .eshop-kitbar-clear:hover{ background:var(--e-surface); color:var(--e-ink); }
-  .eshop-kitbar-send{
+  .eshop-drawer.is-open .eshop-drawer-panel{ transform:translateX(0); }
+  .eshop-drawer-close{
+    position:absolute; top:1.2rem; right:1.2rem; z-index:2;
+    width:2.4rem; height:2.4rem; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--e-surface); color:var(--e-ink-soft); font-size:1rem;
+    transition:background-color 0.25s ease, color 0.25s ease;
+  }
+  .eshop-drawer-close:hover{ background:#e0edff; color:var(--e-blue-dark); }
+  .eshop-drawer-body{ padding:4.6rem clamp(1.4rem, 4vw, 2.4rem) 3.5rem; display:grid; gap:1.6rem; }
+  .eshop-drawer-media{
+    aspect-ratio:16/9; border-radius:16px;
+    background:var(--e-surface); border:1px solid var(--e-line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.6rem;
+    color:var(--e-blue);
+  }
+  .eshop-drawer-media svg{ width:4rem; height:4rem; }
+  .eshop-drawer-media span{ font-size:0.78rem; color:var(--e-ink-soft); font-family:'IBM Plex Mono', monospace; text-align:center; padding:0 1rem; }
+  .eshop-drawer-tag{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--e-cyan); text-transform:uppercase; letter-spacing:0.08em; }
+  .eshop-drawer-body h2{ font-size:1.5rem; margin:0.2rem 0 0; color:var(--e-ink); }
+  .eshop-drawer-spec{ font-family:'IBM Plex Mono', monospace; font-size:0.82rem; color:var(--e-blue-dark); }
+  .eshop-drawer-section h3{ font-family:'Fraunces', serif; font-size:1.02rem; color:var(--e-ink); margin-bottom:0.4rem; }
+  .eshop-drawer-section p{ font-size:0.92rem; color:var(--e-ink-soft); line-height:1.55; }
+  .eshop-drawer-section ul{ list-style:none; display:grid; gap:0.5rem; }
+  .eshop-drawer-section li{
+    font-size:0.9rem; color:var(--e-ink-soft); line-height:1.5;
+    padding-left:1.1rem; position:relative;
+  }
+  .eshop-drawer-section li::before{
+    content:''; position:absolute; left:0; top:0.5rem;
+    width:6px; height:6px; border-radius:50%; background:var(--e-blue);
+  }
+  .eshop-drawer-buy{
+    border-top:1px solid var(--e-line); padding-top:1.5rem; margin-top:0.4rem;
+    display:grid; gap:0.7rem;
+  }
+  .eshop-ml-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;
     background:linear-gradient(135deg, var(--e-blue), var(--e-cyan));
-    color:#fff; padding:0.75rem 1.4rem; border-radius:100px;
-    font-size:0.88rem; font-weight:500;
-    transition:opacity 0.25s ease, transform 0.25s ease;
+    color:#fff; padding:0.85rem 1.4rem; border-radius:100px;
+    font-size:0.92rem; font-weight:500; text-align:center;
+    transition:box-shadow 0.25s ease;
   }
-  .eshop-kitbar-send:disabled{ opacity:0.4; cursor:default; }
-  .eshop-kitbar-send:not(:disabled):hover{ box-shadow:0 10px 22px rgba(37,99,235,0.3); }
+  .eshop-ml-btn:hover{ box-shadow:0 12px 24px rgba(37,99,235,0.3); }
+  .eshop-ml-btn.is-disabled{
+    background:var(--e-surface); color:var(--e-ink-soft);
+    cursor:default; box-shadow:none; border:1px solid var(--e-line);
+  }
+  .eshop-drawer-buy-note{ font-size:0.78rem; color:var(--e-ink-soft); text-align:center; }
+  .eshop-drawer-buy-note a{ color:var(--e-blue-dark); text-decoration:underline; }
 
   @media (max-width:900px){
     .eshop-trust{ grid-template-columns:repeat(2, 1fr); }
   }
   @media (max-width:640px){
     .eshop-grid{ grid-template-columns:1fr; }
-    .eshop-kitbar{ flex-direction:column; align-items:stretch; text-align:center; }
-    .eshop-kitbar-actions{ justify-content:center; }
+    .eshop-drawer-panel{ width:100%; }
   }
 </style>
 </head>
@@ -1461,7 +1508,9 @@
     </div>
     <div class="panel-content panel-content--shop">
 
-      <!-- Encabezado con circuito decorativo animado de fondo -->
+      <!-- Encabezado con circuito decorativo animado de fondo. El texto
+           real vive en .eshop-hero-body para no pisar el position:absolute
+           del SVG decorativo (ver nota en la sección 13 del <style>). -->
       <div class="eshop-hero">
         <svg class="eshop-hero-decor" viewBox="0 0 400 160" aria-hidden="true" focusable="false">
           <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1478,26 +1527,28 @@
             <circle cx="60" cy="90" r="4" />
           </g>
         </svg>
-        <span class="eyebrow">Mi tiendita · Componentes electrónicos</span>
-        <h2 id="store-componentes-title">Todo lo que tu proyecto necesita</h2>
-        <p>Sensores, microcontroladores, módulos y piezas sueltas para tus proyectos de electrónica y mecatrónica. Explora el catálogo, arma tu lista con el botón <strong>+</strong> de cada pieza y te la cotizo por WhatsApp en minutos.</p>
+        <div class="eshop-hero-body">
+          <span class="eyebrow">Mi tiendita · Componentes electrónicos</span>
+          <h2 id="store-componentes-title">Todo lo que tu proyecto necesita</h2>
+          <p>Sensores, microcontroladores, módulos y piezas sueltas para tus proyectos de electrónica y mecatrónica. Da clic en cualquier pieza para ver su ficha completa — qué es, especificaciones, cómo usarla y el enlace para comprarla en Mercado Libre.</p>
 
-        <div class="eshop-trust">
-          <div class="eshop-trust-item">
-            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32V16h22v16"/><path d="M26 22h8l6 6v4h-14"/><circle cx="12" cy="34" r="3"/><circle cx="34" cy="34" r="3"/></svg>
-            <div><strong>Entrega en Toluca</strong><span>y área metropolitana</span></div>
-          </div>
-          <div class="eshop-trust-item">
-            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 40 10v12c0 10-7 17-16 22-9-5-16-12-16-22V10Z"/><path d="M17 23l5 5 9-10"/></svg>
-            <div><strong>Piezas probadas</strong><span>nuevas y verificadas</span></div>
-          </div>
-          <div class="eshop-trust-item">
-            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22a16 16 0 0 1 16 0"/><path d="M40 22v9"/><rect x="4" y="30" width="8" height="10" rx="3"/><rect x="36" y="30" width="8" height="10" rx="3"/><path d="M12 40v2a6 6 0 0 0 6 6h4"/></svg>
-            <div><strong>Asesoría técnica</strong><span>te ayudo a elegir</span></div>
-          </div>
-          <div class="eshop-trust-item">
-            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h36v24H20l-10 8v-8H6Z"/><circle cx="16" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="24" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="32" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg>
-            <div><strong>Cotización rápida</strong><span>directo por WhatsApp</span></div>
+          <div class="eshop-trust">
+            <div class="eshop-trust-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32V16h22v16"/><path d="M26 22h8l6 6v4h-14"/><circle cx="12" cy="34" r="3"/><circle cx="34" cy="34" r="3"/></svg>
+              <div><strong>Entrega en Toluca</strong><span>y área metropolitana</span></div>
+            </div>
+            <div class="eshop-trust-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 40 10v12c0 10-7 17-16 22-9-5-16-12-16-22V10Z"/><path d="M17 23l5 5 9-10"/></svg>
+              <div><strong>Piezas probadas</strong><span>nuevas y verificadas</span></div>
+            </div>
+            <div class="eshop-trust-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22a16 16 0 0 1 16 0"/><path d="M40 22v9"/><rect x="4" y="30" width="8" height="10" rx="3"/><rect x="36" y="30" width="8" height="10" rx="3"/><path d="M12 40v2a6 6 0 0 0 6 6h4"/></svg>
+              <div><strong>Asesoría técnica</strong><span>te ayudo a elegir</span></div>
+            </div>
+            <div class="eshop-trust-item">
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16 16 6h16l4 10"/><path d="M8 16h32l-2 24H10Z"/><path d="M18 22v4a6 6 0 0 0 12 0v-4"/></svg>
+              <div><strong>Compra en Mercado Libre</strong><span>pago y envío protegidos</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1511,136 +1562,139 @@
         <button class="eshop-filter magnetic" data-filter="pasivos" type="button">Pasivos y herramientas</button>
       </div>
 
-      <!-- Grid del catálogo. Cada tarjeta trae su propio botón "+" para
-           agregarse a la lista de cotización (ver barra flotante y JS). -->
+      <!-- Grid del catálogo. Cada tarjeta es clicleable (data-id) y abre
+           su ficha completa en el panel lateral #eshop-drawer con el
+           enlace de compra a Mercado Libre — ver openEshopDrawer() en
+           el <script> y el objeto ESHOP_DETAILS para los textos/enlaces. -->
       <div class="eshop-grid" id="eshop-grid">
 
-        <article class="eshop-card" data-category="micro" data-name="Arduino UNO R3">
+        <article class="eshop-card" data-category="micro" data-id="arduino-uno">
           <span class="eshop-badge">Popular</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Arduino UNO R3 a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="20" height="20" rx="2"/><path d="M20 14V6M28 14V6M20 42v-8M28 42v-8M14 20H6M14 28H6M42 20h-8M42 28h-8"/></svg></div>
           <span class="eshop-tag">Microcontrolador</span>
           <h3>Arduino UNO R3</h3>
           <p class="eshop-spec">ATmega328P · 14 pines digitales</p>
           <p class="eshop-desc">La placa ideal para empezar: entradas/salidas digitales y analógicas, compatible con miles de tutoriales.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="micro" data-name="ESP32 DevKit">
+        <article class="eshop-card" data-category="micro" data-id="esp32-devkit">
           <span class="eshop-badge">Recomendado</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar ESP32 DevKit a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="20" height="20" rx="2"/><path d="M20 14V6M28 14V6M20 42v-8M28 42v-8M14 20H6M14 28H6M42 20h-8M42 28h-8"/></svg></div>
           <span class="eshop-tag">Microcontrolador</span>
           <h3>ESP32 DevKit</h3>
           <p class="eshop-spec">WiFi + Bluetooth · Doble núcleo</p>
           <p class="eshop-desc">Conectividad inalámbrica integrada: perfecto para proyectos de IoT y domótica.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="micro" data-name="Raspberry Pi Pico">
+        <article class="eshop-card" data-category="micro" data-id="rpi-pico">
           <span class="eshop-badge">Nuevo</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Raspberry Pi Pico a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="20" height="20" rx="2"/><path d="M20 14V6M28 14V6M20 42v-8M28 42v-8M14 20H6M14 28H6M42 20h-8M42 28h-8"/></svg></div>
           <span class="eshop-tag">Microcontrolador</span>
           <h3>Raspberry Pi Pico</h3>
           <p class="eshop-spec">RP2040 · Doble núcleo ARM</p>
           <p class="eshop-desc">Más potencia de cómputo y bajo consumo para proyectos más exigentes.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="sensores" data-name="Sensor ultrasónico HC-SR04">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Sensor ultrasónico HC-SR04 a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="sensores" data-id="hc-sr04">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="38" r="2.5" fill="currentColor" stroke="none"/><path d="M17 32a7 7 0 0 1 14 0"/><path d="M10 27a14 14 0 0 1 28 0"/><path d="M4 22a20 20 0 0 1 40 0"/></svg></div>
           <span class="eshop-tag">Sensor de distancia</span>
           <h3>Sensor ultrasónico HC-SR04</h3>
           <p class="eshop-spec">Rango 2–400 cm</p>
           <p class="eshop-desc">Mide distancias sin contacto; muy usado en robots evasores de obstáculos.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="sensores" data-name="Sensor DHT11 (temperatura y humedad)">
+        <article class="eshop-card" data-category="sensores" data-id="dht11">
           <span class="eshop-badge">Esencial</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Sensor DHT11 a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="38" r="2.5" fill="currentColor" stroke="none"/><path d="M17 32a7 7 0 0 1 14 0"/><path d="M10 27a14 14 0 0 1 28 0"/><path d="M4 22a20 20 0 0 1 40 0"/></svg></div>
           <span class="eshop-tag">Sensor ambiental</span>
           <h3>Sensor DHT11</h3>
           <p class="eshop-spec">Temperatura y humedad</p>
           <p class="eshop-desc">Lecturas ambientales confiables para estaciones meteorológicas o invernaderos.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="sensores" data-name="Sensor infrarrojo IR">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Sensor infrarrojo IR a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="sensores" data-id="sensor-ir">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="38" r="2.5" fill="currentColor" stroke="none"/><path d="M17 32a7 7 0 0 1 14 0"/><path d="M10 27a14 14 0 0 1 28 0"/><path d="M4 22a20 20 0 0 1 40 0"/></svg></div>
           <span class="eshop-tag">Sensor de detección</span>
           <h3>Sensor infrarrojo IR</h3>
           <p class="eshop-spec">Detección de objetos/movimiento</p>
           <p class="eshop-desc">Detecta presencia u obstáculos; ideal para alarmas y seguidores de línea.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="modulos" data-name="Módulo relevador 5V">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Módulo relevador 5V a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="modulos" data-id="relevador-5v">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="32" height="22" rx="3"/><path d="M16 25 26 18M26 25h10"/><circle cx="16" cy="25" r="2" fill="currentColor" stroke="none"/><circle cx="34" cy="25" r="2" fill="currentColor" stroke="none"/></svg></div>
           <span class="eshop-tag">Módulo de control</span>
           <h3>Módulo relevador 5V</h3>
           <p class="eshop-spec">Control de carga 110V/220V</p>
           <p class="eshop-desc">Controla dispositivos de alto voltaje desde tu microcontrolador con seguridad.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="modulos" data-name="Driver de motor L298N">
+        <article class="eshop-card" data-category="modulos" data-id="l298n">
           <span class="eshop-badge">Popular</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Driver de motor L298N a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="32" height="22" rx="3"/><path d="M16 25 26 18M26 25h10"/><circle cx="16" cy="25" r="2" fill="currentColor" stroke="none"/><circle cx="34" cy="25" r="2" fill="currentColor" stroke="none"/></svg></div>
           <span class="eshop-tag">Módulo de control</span>
           <h3>Driver de motor L298N</h3>
           <p class="eshop-spec">2 motores DC o 1 a pasos</p>
           <p class="eshop-desc">Controla velocidad y dirección de tus motores desde el microcontrolador.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="modulos" data-name="Módulo Bluetooth HC-05">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Módulo Bluetooth HC-05 a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="modulos" data-id="hc-05">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="32" height="22" rx="3"/><path d="M16 25 26 18M26 25h10"/><circle cx="16" cy="25" r="2" fill="currentColor" stroke="none"/><circle cx="34" cy="25" r="2" fill="currentColor" stroke="none"/></svg></div>
           <span class="eshop-tag">Comunicación inalámbrica</span>
           <h3>Módulo Bluetooth HC-05</h3>
           <p class="eshop-spec">Serial · Emparejamiento simple</p>
           <p class="eshop-desc">Controla tus proyectos desde el celular sin necesidad de cables.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="pasivos" data-name="Kit de resistencias (20 valores)">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Kit de resistencias a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="pasivos" data-id="kit-resistencias">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 24h8l4-10 6 20 6-20 6 20 4-10h6"/></svg></div>
           <span class="eshop-tag">Componente pasivo</span>
           <h3>Kit de resistencias</h3>
           <p class="eshop-spec">20 valores · 1/4 W</p>
           <p class="eshop-desc">Set completo con los valores más usados en prototipado electrónico.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="pasivos" data-name="Protoboard + kit de jumpers">
+        <article class="eshop-card" data-category="pasivos" data-id="protoboard-jumpers">
           <span class="eshop-badge">Esencial</span>
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Protoboard y jumpers a tu lista"><span class="eshop-select-icon">+</span></button>
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 24h8l4-10 6 20 6-20 6 20 4-10h6"/></svg></div>
           <span class="eshop-tag">Herramienta de prototipado</span>
           <h3>Protoboard + jumpers</h3>
           <p class="eshop-spec">830 puntos · 65 cables</p>
           <p class="eshop-desc">Base para armar y probar tus circuitos sin necesidad de soldadura.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
-        <article class="eshop-card" data-category="pasivos" data-name="Kit de capacitores">
-          <button class="eshop-select" type="button" aria-pressed="false" aria-label="Agregar Kit de capacitores a tu lista"><span class="eshop-select-icon">+</span></button>
+        <article class="eshop-card" data-category="pasivos" data-id="kit-capacitores">
           <div class="eshop-card-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 24h8l4-10 6 20 6-20 6 20 4-10h6"/></svg></div>
           <span class="eshop-tag">Componente pasivo</span>
           <h3>Kit de capacitores</h3>
           <p class="eshop-spec">Cerámicos y electrolíticos</p>
           <p class="eshop-desc">Valores variados para filtrado, desacoplo y proyectos de audio.</p>
+          <button class="eshop-card-cta" type="button">Ver detalle <span aria-hidden="true">→</span></button>
         </article>
 
       </div>
 
-      <p class="eshop-note"><em>Catálogo de referencia — stock y precio exacto se confirman por WhatsApp según disponibilidad.</em></p>
+      <p class="eshop-note"><em>Catálogo de referencia — precio, stock y envío exactos se confirman en la página de cada producto en Mercado Libre.</em></p>
     </div>
 
-    <!-- Barra flotante del "kit": aparece en cuanto se selecciona 1+ pieza -->
-    <div class="eshop-kitbar" id="eshop-kitbar">
-      <span class="eshop-kitbar-count"><strong id="eshop-count">0</strong> componentes seleccionados</span>
-      <div class="eshop-kitbar-actions">
-        <button class="eshop-kitbar-clear" id="eshop-clear" type="button">Vaciar lista</button>
-        <button class="eshop-kitbar-send magnetic" id="eshop-send" type="button" disabled>Enviar lista por WhatsApp</button>
-      </div>
+    <!-- Panel lateral de producto (drawer): se llena dinámicamente con
+         openEshopDrawer() al hacer clic en cualquier tarjeta de arriba. -->
+    <div class="eshop-drawer" id="eshop-drawer" aria-hidden="true">
+      <div class="eshop-drawer-backdrop" data-drawer-close></div>
+      <aside class="eshop-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="eshop-drawer-title">
+        <button class="eshop-drawer-close" type="button" data-drawer-close aria-label="Cerrar detalle de producto"><span aria-hidden="true">✕</span></button>
+        <div class="eshop-drawer-body" id="eshop-drawer-body"></div>
+      </aside>
     </div>
   </div>
 </div>
@@ -1857,24 +1911,121 @@
     window.open(`https://wa.me/${whatsappNumber}${whatsappPhone}?text=${text}`, '_blank');
   });
 
-  // Tecla ESC cierra cualquier panel que esté abierto
+  // Tecla ESC cierra el panel lateral de producto si está abierto;
+  // si no, cierra cualquier panel de pantalla completa que esté abierto.
   document.addEventListener('keydown', (e)=>{
     if (e.key === 'Escape'){
+      if (document.querySelector('.eshop-drawer.is-open')){
+        closeEshopDrawer();
+        return;
+      }
       document.querySelectorAll('.panel-overlay.open').forEach(closePanel);
     }
   });
 
   // --- 3) TIENDITA · COMPONENTES ELECTRÓNICOS ---------------
-  // Filtro por categoría + "armador de kit": cada tarjeta tiene un
-  // botón (+) que la agrega a una lista; la barra flotante de abajo
-  // manda esa lista en un solo mensaje de WhatsApp.
+  // Filtro por categoría + panel lateral de producto. Cada tarjeta es
+  // un producto de reventa por afiliación a Mercado Libre: el clic abre
+  // su ficha completa (openEshopDrawer) y el botón de compra manda al
+  // usuario a Mercado Libre — aquí NO se cotiza ni se vende por WhatsApp.
+  //
+  // PARA PEGAR TUS ENLACES REALES DE AFILIADO: busca "mlUrl" más abajo,
+  // uno por producto, y pega la URL de Mercado Libre entre las comillas
+  // (ej. mlUrl: 'https://mercadolibre.com.mx/...'). Mientras un producto
+  // no tenga mlUrl, su botón de compra queda deshabilitado y se ofrece
+  // preguntar por WhatsApp en su lugar, para no dejar un enlace roto.
+  const ESHOP_DETAILS = {
+    'arduino-uno': {
+      whatIs: 'Placa de desarrollo basada en el microcontrolador ATmega328P: el estándar más usado para aprender electrónica y programación de microcontroladores.',
+      whatFor: 'Controlar sensores y actuadores, automatizar procesos y prototipar proyectos de electrónica y robótica desde cero.',
+      specs: ['Microcontrolador ATmega328P', 'Voltaje operativo 5V', '14 pines digitales (6 con PWM)', '6 entradas analógicas', 'Memoria flash de 32KB', 'Conexión USB tipo B'],
+      howToUse: 'Se programa desde el IDE de Arduino (C/C++), se conecta por cable USB y se alimentan sensores o actuadores desde sus pines de salida.',
+      mlUrl: ''
+    },
+    'esp32-devkit': {
+      whatIs: 'Microcontrolador de doble núcleo con WiFi y Bluetooth integrados, pensado para proyectos conectados a internet.',
+      whatFor: 'Proyectos de IoT, domótica, control remoto vía app o web, y envío de datos a la nube.',
+      specs: ['Doble núcleo Tensilica LX6 hasta 240MHz', 'WiFi 802.11 b/g/n integrado', 'Bluetooth 4.2 BLE', '30+ pines GPIO', 'ADC de 12 bits'],
+      howToUse: 'Se programa con el IDE de Arduino o MicroPython; se conecta por USB y solo requiere configurar tu red WiFi para conectarse a internet.',
+      mlUrl: ''
+    },
+    'rpi-pico': {
+      whatIs: 'Microcontrolador de bajo costo con chip RP2040 y doble núcleo ARM Cortex-M0+.',
+      whatFor: 'Proyectos que necesitan más velocidad de procesamiento que un Arduino básico, con muy bajo consumo de energía.',
+      specs: ['RP2040 · doble núcleo ARM Cortex-M0+ a 133MHz', '264KB de SRAM', '26 pines GPIO multipropósito', 'Conector micro-USB'],
+      howToUse: 'Se programa en MicroPython o C/C++ con el SDK oficial; se conecta por USB para cargar el programa la primera vez.',
+      mlUrl: ''
+    },
+    'hc-sr04': {
+      whatIs: 'Sensor que mide distancias usando ondas de ultrasonido, sin necesidad de contacto físico.',
+      whatFor: 'Detectar obstáculos, medir niveles o distancias en robots móviles y sistemas de estacionamiento.',
+      specs: ['Rango de 2 a 400 cm', 'Precisión aproximada de ±3mm', 'Ángulo de medición de ~15°', 'Alimentación de 5V', '4 pines: VCC, Trig, Echo, GND'],
+      howToUse: 'Se envía un pulso por el pin Trig y se mide el tiempo de respuesta en el pin Echo para calcular la distancia con una fórmula sencilla.',
+      mlUrl: ''
+    },
+    'dht11': {
+      whatIs: 'Sensor digital que mide temperatura y humedad ambiental en un solo módulo.',
+      whatFor: 'Estaciones meteorológicas, invernaderos automatizados y sistemas de monitoreo ambiental.',
+      specs: ['Humedad de 20% a 90% RH (±5%)', 'Temperatura de 0°C a 50°C (±2°C)', 'Salida digital de un solo pin', 'Alimentación de 3 a 5V'],
+      howToUse: 'Se conecta a un pin digital del microcontrolador y se lee con librerías ya hechas, como la librería DHT de Arduino.',
+      mlUrl: ''
+    },
+    'sensor-ir': {
+      whatIs: 'Sensor que detecta objetos o movimiento usando luz infrarroja.',
+      whatFor: 'Seguidores de línea, sensores de proximidad y alarmas de presencia.',
+      specs: ['Emisor y receptor infrarrojo integrados', 'Salida digital', 'Distancia de detección ajustable con potenciómetro', 'Alimentación de 3.3 a 5V'],
+      howToUse: 'Se coloca frente al objeto o línea que quieres detectar y se lee su salida digital (alto/bajo) desde el microcontrolador.',
+      mlUrl: ''
+    },
+    'relevador-5v': {
+      whatIs: 'Módulo con un relevador electromecánico que permite controlar cargas de alto voltaje con señales de bajo voltaje.',
+      whatFor: 'Encender o apagar lámparas, motores o electrodomésticos (110V/220V) desde un microcontrolador.',
+      specs: ['Bobina de control de 5V', 'Contactos hasta 10A / 250VAC', 'Aislamiento óptico incluido', '3 pines de control: VCC, GND, señal'],
+      howToUse: 'Se conecta la señal de control a un pin digital del microcontrolador. La carga de alto voltaje se conecta a los contactos del relevador — se recomienda precaución al trabajar con corriente de línea.',
+      mlUrl: ''
+    },
+    'l298n': {
+      whatIs: 'Módulo puente H que permite controlar motores de corriente directa o motores a pasos.',
+      whatFor: 'Controlar dirección y velocidad de motores en robots móviles, brazos robóticos o bandas transportadoras.',
+      specs: ['Controla 2 motores DC o 1 motor a pasos', 'Corriente de hasta 2A por canal', 'Voltaje de motor de 5 a 35V', 'Control de velocidad por PWM'],
+      howToUse: 'Se conectan los motores a las salidas del módulo y los pines de control (IN1–IN4, ENA/ENB) a pines digitales o PWM del microcontrolador.',
+      mlUrl: ''
+    },
+    'hc-05': {
+      whatIs: 'Módulo de comunicación Bluetooth serial.',
+      whatFor: 'Controlar proyectos desde el celular y enviar o recibir datos de forma inalámbrica a corto alcance.',
+      specs: ['Bluetooth 2.0', 'Comunicación serial UART', 'Alcance aproximado de 10 metros', 'Modo maestro/esclavo configurable'],
+      howToUse: 'Se conecta por UART (TX/RX) al microcontrolador y se empareja con un celular o PC para enviar y recibir comandos.',
+      mlUrl: ''
+    },
+    'kit-resistencias': {
+      whatIs: 'Set de resistencias de distintos valores para uso general en electrónica.',
+      whatFor: 'Limitar corriente, dividir voltaje y proteger componentes en cualquier circuito.',
+      specs: ['20 valores distintos (10Ω a 1MΩ)', 'Potencia de 1/4W', 'Tolerancia ±5%'],
+      howToUse: 'Se elige el valor según lo que necesite tu circuito (calculado con la ley de Ohm) y se sueldan o insertan directo en una protoboard.',
+      mlUrl: ''
+    },
+    'protoboard-jumpers': {
+      whatIs: 'Base de pruebas sin soldadura, incluida con un set de cables de conexión.',
+      whatFor: 'Armar y probar circuitos antes de soldarlos de forma permanente.',
+      specs: ['830 puntos de conexión', 'Kit de 65 cables jumper macho-macho', 'Compatible con componentes de 2.54mm de paso'],
+      howToUse: 'Se insertan componentes y cables directamente en los orificios de la protoboard siguiendo el diagrama de tu circuito.',
+      mlUrl: ''
+    },
+    'kit-capacitores': {
+      whatIs: 'Set de capacitores cerámicos y electrolíticos de distintos valores.',
+      whatFor: 'Filtrado de señales, desacoplo de ruido en circuitos y aplicaciones de audio.',
+      specs: ['Valores variados, de pF a µF', 'Incluye cerámicos y electrolíticos', 'Voltajes de trabajo comunes (16V a 50V)'],
+      howToUse: 'Se conectan en paralelo a la alimentación para desacoplo, o en el punto del circuito donde se necesite filtrar o almacenar carga — respetando la polaridad en los electrolíticos.',
+      mlUrl: ''
+    }
+  };
+
   const eshopFilters = document.querySelectorAll('.eshop-filter');
   const eshopCards = document.querySelectorAll('.eshop-card');
-  const eshopKitbar = document.getElementById('eshop-kitbar');
-  const eshopCountEl = document.getElementById('eshop-count');
-  const eshopSendBtn = document.getElementById('eshop-send');
-  const eshopClearBtn = document.getElementById('eshop-clear');
-  const eshopSelected = new Set();
+  const eshopDrawer = document.getElementById('eshop-drawer');
+  const eshopDrawerBody = document.getElementById('eshop-drawer-body');
+  let eshopLastTrigger = null;
 
   eshopFilters.forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -1888,41 +2039,69 @@
     });
   });
 
-  function updateEshopKitbar(){
-    const count = eshopSelected.size;
-    eshopCountEl.textContent = String(count);
-    eshopSendBtn.disabled = count === 0;
-    eshopKitbar?.classList.toggle('is-visible', count > 0);
+  function openEshopDrawer(card){
+    const id = card.getAttribute('data-id');
+    const info = ESHOP_DETAILS[id];
+    if (!info || !eshopDrawer || !eshopDrawerBody) return;
+
+    const iconHTML = card.querySelector('.eshop-card-icon')?.innerHTML || '';
+    const tag = card.querySelector('.eshop-tag')?.textContent || '';
+    const name = card.querySelector('h3')?.textContent || '';
+    const spec = card.querySelector('.eshop-spec')?.textContent || '';
+    const specsHTML = info.specs.map(s => `<li>${s}</li>`).join('');
+
+    const buyHTML = info.mlUrl
+      ? `<a class="eshop-ml-btn" href="${info.mlUrl}" target="_blank" rel="noopener noreferrer sponsored">Comprar en Mercado Libre →</a>
+         <p class="eshop-drawer-buy-note">Serás redirigido a Mercado Libre para terminar tu compra de forma segura.</p>`
+      : `<button class="eshop-ml-btn is-disabled" type="button" disabled>Enlace de Mercado Libre próximamente</button>
+         <p class="eshop-drawer-buy-note">Este producto estará disponible en Mercado Libre muy pronto. Mientras tanto, <a href="https://wa.me/${whatsappNumber}${whatsappPhone}?text=${encodeURIComponent('Hola Oziel, quiero preguntar sobre: ' + name)}" target="_blank" rel="noopener noreferrer">pregúntame por WhatsApp</a>.</p>`;
+
+    eshopDrawerBody.innerHTML = `
+      <span class="eshop-drawer-tag">${tag}</span>
+      <h2 id="eshop-drawer-title">${name}</h2>
+      <p class="eshop-drawer-spec">${spec}</p>
+      <div class="eshop-drawer-media">
+        ${iconHTML}
+        <span>Foto ilustrativa — foto y video reales próximamente</span>
+      </div>
+      <div class="eshop-drawer-section">
+        <h3>¿Qué es?</h3>
+        <p>${info.whatIs}</p>
+      </div>
+      <div class="eshop-drawer-section">
+        <h3>¿Para qué sirve?</h3>
+        <p>${info.whatFor}</p>
+      </div>
+      <div class="eshop-drawer-section">
+        <h3>Especificaciones técnicas</h3>
+        <ul>${specsHTML}</ul>
+      </div>
+      <div class="eshop-drawer-section">
+        <h3>Cómo usarlo</h3>
+        <p>${info.howToUse}</p>
+      </div>
+      <div class="eshop-drawer-buy">${buyHTML}</div>
+    `;
+
+    eshopLastTrigger = card;
+    eshopDrawer.classList.add('is-open');
+    eshopDrawer.setAttribute('aria-hidden', 'false');
+    eshopDrawer.querySelector('.eshop-drawer-close')?.focus();
+  }
+
+  function closeEshopDrawer(){
+    if (!eshopDrawer) return;
+    eshopDrawer.classList.remove('is-open');
+    eshopDrawer.setAttribute('aria-hidden', 'true');
+    eshopLastTrigger?.focus();
   }
 
   eshopCards.forEach(card=>{
-    const selectBtn = card.querySelector('.eshop-select');
-    const name = card.getAttribute('data-name');
-    selectBtn?.addEventListener('click', ()=>{
-      const isSelected = card.classList.toggle('is-selected');
-      selectBtn.setAttribute('aria-pressed', String(isSelected));
-      selectBtn.querySelector('.eshop-select-icon').textContent = isSelected ? '✓' : '+';
-      if (isSelected) eshopSelected.add(name); else eshopSelected.delete(name);
-      updateEshopKitbar();
-    });
+    card.addEventListener('click', ()=> openEshopDrawer(card));
   });
 
-  eshopClearBtn?.addEventListener('click', ()=>{
-    eshopSelected.clear();
-    eshopCards.forEach(card=>{
-      card.classList.remove('is-selected');
-      const selectBtn = card.querySelector('.eshop-select');
-      selectBtn.setAttribute('aria-pressed', 'false');
-      selectBtn.querySelector('.eshop-select-icon').textContent = '+';
-    });
-    updateEshopKitbar();
-  });
-
-  eshopSendBtn?.addEventListener('click', ()=>{
-    if (eshopSelected.size === 0) return;
-    const lista = Array.from(eshopSelected).map(n => `• ${n}`).join('\n');
-    const mensaje = `Hola Oziel, quiero cotizar estos componentes:\n${lista}`;
-    window.open(`https://wa.me/${whatsappNumber}${whatsappPhone}?text=${encodeURIComponent(mensaje)}`, '_blank');
+  eshopDrawer?.querySelectorAll('[data-drawer-close]').forEach(el=>{
+    el.addEventListener('click', closeEshopDrawer);
   });
 </script>
 
