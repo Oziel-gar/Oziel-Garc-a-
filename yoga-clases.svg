@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <rect width="800" height="600" fill="#eef0e5"/>
+  <rect x="34" y="30" width="732" height="540" rx="18" fill="#fffdf8"/>
+  <path d="M34 48a18 18 0 0 1 18-18h696a18 18 0 0 1 18 18v50H34z" fill="#344b3b"/>
+  <circle cx="72" cy="64" r="16" fill="#d6b780"/>
+  <path d="M72 52c-8 9-8 16 0 24 8-8 8-15 0-24z" fill="#344b3b"/>
+  <text x="99" y="71" fill="#f9f4e9" font-family="Georgia,serif" font-size="21" font-weight="700">ESTUDIO RAÍZ</text>
+  <text x="525" y="68" fill="#e4e6d9" font-family="Arial,sans-serif" font-size="14">El estudio</text>
+  <text x="600" y="68" fill="#e4e6d9" font-family="Arial,sans-serif" font-size="14">Clases</text>
+  <rect x="671" y="49" width="72" height="31" rx="16" fill="#d6b780"/>
+  <text x="707" y="69" fill="#344b3b" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle">Reservar</text>
+  <text x="72" y="145" fill="#71805d" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">HORARIOS PARA TI</text>
+  <text x="72" y="188" fill="#344b3b" font-family="Georgia,serif" font-size="34" font-weight="700">Encuentra tu práctica</text>
+  <text x="72" y="218" fill="#687263" font-family="Arial,sans-serif" font-size="15">Clases para respirar, moverte y volver a tu centro.</text>
+  <rect x="72" y="250" width="656" height="47" rx="10" fill="#edf0e7"/>
+  <text x="95" y="279" fill="#344b3b" font-family="Arial,sans-serif" font-size="14" font-weight="700">Lunes</text>
+  <text x="182" y="279" fill="#73806a" font-family="Arial,sans-serif" font-size="14">Martes</text>
+  <rect x="263" y="259" width="96" height="30" rx="15" fill="#344b3b"/>
+  <text x="311" y="279" fill="#fffdf8" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Miércoles</text>
+  <text x="389" y="279" fill="#73806a" font-family="Arial,sans-serif" font-size="14">Jueves</text>
+  <text x="478" y="279" fill="#73806a" font-family="Arial,sans-serif" font-size="14">Viernes</text>
+  <text x="574" y="279" fill="#73806a" font-family="Arial,sans-serif" font-size="14">Sábado</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="72" y="318" width="202" height="178" rx="13" fill="#f5f1e7"/>
+    <rect x="299" y="318" width="202" height="178" rx="13" fill="#f5f1e7"/>
+    <rect x="526" y="318" width="202" height="178" rx="13" fill="#f5f1e7"/>
+    <circle cx="173" cy="366" r="26" fill="#d8c99e"/>
+    <path d="M173 347v38M157 366h32" stroke="#596c50" stroke-width="4" stroke-linecap="round"/>
+    <text x="92" y="421" fill="#344b3b" font-size="16" font-weight="700">Yoga suave</text>
+    <text x="92" y="447" fill="#687263" font-size="13">08:00 · Todos los niveles</text>
+    <text x="92" y="477" fill="#71805d" font-size="12" font-weight="700">60 MIN · 4 LUGARES</text>
+    <circle cx="400" cy="366" r="26" fill="#d8c99e"/>
+    <path d="M385 374q15-24 30 0M400 350v28" fill="none" stroke="#596c50" stroke-width="4" stroke-linecap="round"/>
+    <text x="319" y="421" fill="#344b3b" font-size="16" font-weight="700">Vinyasa flow</text>
+    <text x="319" y="447" fill="#687263" font-size="13">10:00 · Intermedio</text>
+    <text x="319" y="477" fill="#71805d" font-size="12" font-weight="700">75 MIN · 2 LUGARES</text>
+    <circle cx="627" cy="366" r="26" fill="#d8c99e"/>
+    <path d="M613 375q14-26 28 0M627 349v29" fill="none" stroke="#596c50" stroke-width="4" stroke-linecap="round"/>
+    <text x="546" y="421" fill="#344b3b" font-size="16" font-weight="700">Meditación</text>
+    <text x="546" y="447" fill="#687263" font-size="13">18:00 · Principiantes</text>
+    <text x="546" y="477" fill="#71805d" font-size="12" font-weight="700">45 MIN · 6 LUGARES</text>
+  </g>
+</svg>

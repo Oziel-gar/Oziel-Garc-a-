@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <rect width="800" height="600" fill="#f8eee3"/>
+  <rect x="34" y="30" width="732" height="540" rx="18" fill="#fffdf8"/>
+  <path d="M34 48a18 18 0 0 1 18-18h696a18 18 0 0 1 18 18v48H34z" fill="#582d1d"/>
+  <text x="72" y="70" fill="#fff8ef" font-family="Arial,sans-serif" font-size="20" font-weight="700">LA ESPIGA</text>
+  <text x="565" y="68" fill="#f3d9bd" font-family="Arial,sans-serif" font-size="14">Tu pedido</text>
+  <text x="72" y="145" fill="#8f3820" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">PEDIDO EN LÍNEA</text>
+  <text x="72" y="184" fill="#39251b" font-family="Georgia,serif" font-size="32" font-weight="700">Tu carrito</text>
+  <text x="72" y="211" fill="#806b5b" font-family="Arial,sans-serif" font-size="14">Aparta tus favoritos y elige cuándo recogerlos.</text>
+  <rect x="72" y="242" width="400" height="86" rx="12" fill="#fbf2e9"/>
+  <circle cx="119" cy="285" r="27" fill="#e9c090"/>
+  <path d="M99 289q20-33 40 0q-20 21-40 0" fill="#bd7137"/>
+  <text x="162" y="279" fill="#39251b" font-family="Arial,sans-serif" font-size="16" font-weight="700">Conchas surtidas</text>
+  <text x="162" y="304" fill="#806b5b" font-family="Arial,sans-serif" font-size="13">Caja con 4 piezas</text>
+  <text x="397" y="290" fill="#8f3820" font-family="Arial,sans-serif" font-size="15" font-weight="700">$72</text>
+  <rect x="72" y="341" width="400" height="86" rx="12" fill="#fbf2e9"/>
+  <circle cx="119" cy="384" r="27" fill="#e9c090"/>
+  <path d="M98 387q21-35 42 0q-20 21-42 0" fill="#a9502d"/>
+  <text x="162" y="378" fill="#39251b" font-family="Arial,sans-serif" font-size="16" font-weight="700">Pan de masa madre</text>
+  <text x="162" y="403" fill="#806b5b" font-family="Arial,sans-serif" font-size="13">Pieza grande · 1 unidad</text>
+  <text x="397" y="389" fill="#8f3820" font-family="Arial,sans-serif" font-size="15" font-weight="700">$48</text>
+  <rect x="508" y="242" width="220" height="185" rx="14" fill="#fbf2e9"/>
+  <text x="530" y="276" fill="#39251b" font-family="Arial,sans-serif" font-size="17" font-weight="700">Resumen</text>
+  <text x="530" y="312" fill="#806b5b" font-family="Arial,sans-serif" font-size="14">Productos</text>
+  <text x="681" y="312" fill="#39251b" font-family="Arial,sans-serif" font-size="14" text-anchor="end">$120</text>
+  <path d="M530 331h176" stroke="#e4d4c3"/>
+  <text x="530" y="361" fill="#39251b" font-family="Arial,sans-serif" font-size="15" font-weight="700">Total</text>
+  <text x="706" y="361" fill="#8f3820" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="end">$120</text>
+  <rect x="530" y="379" width="176" height="34" rx="17" fill="#a34e2e"/>
+  <text x="618" y="401" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Continuar pedido</text>
+  <rect x="72" y="462" width="656" height="62" rx="12" fill="#f5e4d1"/>
+  <circle cx="105" cy="493" r="14" fill="#a34e2e"/>
+  <path d="m99 493 4 4 8-9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="132" y="489" fill="#39251b" font-family="Arial,sans-serif" font-size="14" font-weight="700">Recoge cuando te quede mejor</text>
+  <text x="132" y="510" fill="#806b5b" font-family="Arial,sans-serif" font-size="13">Selecciona horario al finalizar tu compra.</text>
+</svg>
